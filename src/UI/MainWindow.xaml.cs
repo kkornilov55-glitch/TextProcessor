@@ -86,6 +86,15 @@ namespace UI
             this.viewModel.ShowLoopLab();
         }
 
+        private void BtnBooleanLab_Click(object sender, RoutedEventArgs e)
+        {
+            var window = new BooleanLogicWindow
+            {
+                Owner = this
+            };
+            window.ShowDialog();
+        }
+
         private void BtnStoryHelp_Click(object sender, RoutedEventArgs e)
         {
             MessageBox.Show(this,

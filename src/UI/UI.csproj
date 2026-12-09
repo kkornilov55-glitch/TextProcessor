@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\tests\TextProcessingTests\TextProcessingTests\TextProcessingTests.csproj" />
     <ProjectReference Include="..\TextProcessor.Logic\TextProcessor.Logic.csproj" />
   </ItemGroup>
 

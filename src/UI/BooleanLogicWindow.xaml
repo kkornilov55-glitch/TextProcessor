@@ -1,0 +1,382 @@
+﻿<Window x:Class="UI.BooleanLogicWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:UI"
+        Title="Лабораторная работа №4: логические функции"
+        Height="800" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F5F5">
+
+    <Window.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="DefaultButton" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#FFC7C7CC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F0F0F0"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ExecuteButton" TargetType="Button">
+            <Setter Property="Background" Value="#E53935"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderThickness="0" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#C62828"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#666666"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+
+        <Style x:Key="ResultBox" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="FontFamily" Value="Consolas"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderBrush" Value="#CCCCCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- заголовок + пресеты -->
+            <RowDefinition Height="*"/>
+            <!-- вкладки -->
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <Border Grid.Row="0" Background="White" CornerRadius="12" Padding="14" Margin="0,0,0,10"
+                BorderBrush="#FFC7C7CC" BorderThickness="1">
+            <StackPanel>
+                <TextBlock Text="Логические функции: таблица истинности, ДНФ и КНФ, эквивалентность"
+                           FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="Обязательные пресеты:" Style="{StaticResource SectionLabel}"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource DefaultButton}" Content="Загрузить пример"
+                            Margin="8,0,0,0" Click="BtnLoadPreset_Click"/>
+                    <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset}"
+                              DisplayMemberPath="Title" Padding="8,6" FontSize="13"
+                              BorderBrush="#CCCCCC" BorderThickness="1"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Вкладки -->
+        <Border Grid.Row="1" Background="White" CornerRadius="12" Padding="10"
+                BorderBrush="#FFC7C7CC" BorderThickness="1">
+            <TabControl Background="Transparent" BorderThickness="0"
+                        SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+
+                <!-- ================= Вкладка 1: По номеру ================= -->
+                <TabItem Header="По номеру">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="Ввод" Style="{StaticResource SectionLabel}"/>
+                            <TextBlock Text="Номер функции num задаёт двоичную запись длиной 2^n: строка t читает t-й бит, поэтому столбец f сверху вниз — это биты номера от младшего к старшему."
+                                       FontSize="12" Foreground="#666666" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="Число переменных n:" Style="{StaticResource SectionLabel}"/>
+                                    <TextBox Style="{StaticResource InputBox}" Text="{Binding NumberVariablesText, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="Номер функции num:" Style="{StaticResource SectionLabel}"/>
+                                    <TextBox Style="{StaticResource InputBox}" Text="{Binding NumberFunctionText, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button Style="{StaticResource ExecuteButton}" Content="Построить таблицу, ДНФ и КНФ"
+                                    Margin="0,10,0,10" Click="BtnByNumber_Click"/>
+
+                            <TextBlock Text="{Binding NumberError}" Foreground="#E53935" FontWeight="Bold"
+                                       TextWrapping="Wrap" Margin="0,0,0,8"
+                                       Visibility="{Binding HasNumberError, Converter={StaticResource BoolToVis}}"/>
+
+                            <StackPanel Visibility="{Binding HasNumberResult, Converter={StaticResource BoolToVis}}">
+                                <!-- Пояснение -->
+                                <Border Background="#FFF8E1" BorderBrush="#FFB300" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                                    <TextBlock Text="{Binding NumberResult.BinaryNote}" FontSize="12" TextWrapping="Wrap" Foreground="#5D4037"/>
+                                </Border>
+
+                                <!-- Таблица -->
+                                <TextBlock Text="Таблица истинности" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock Text="{Binding NumberResult.VariablesText, StringFormat=Переменные: {0}}"
+                                           FontSize="12" Foreground="#666666" Margin="0,0,0,4"/>
+                                <DataGrid ItemsSource="{Binding NumberTruthTable}" AutoGenerateColumns="False"
+                                          IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                          BorderBrush="#CCCCCC" BorderThickness="1" Margin="0,0,0,10"
+                                          FontFamily="Consolas" FontSize="13">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="t" Binding="{Binding IndexText}" Width="60"/>
+                                        <DataGridTextColumn Header="Набор (x1…xn)" Binding="{Binding Bits}" Width="*"/>
+                                        <DataGridTextColumn Header="f" Binding="{Binding ValueText}" Width="60"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <!-- ДНФ -->
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="ДНФ (базис {¬, ∧, ∨})" Style="{StaticResource SectionLabel}" DockPanel.Dock="Left"/>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource DefaultButton}" Content="Скопировать"
+                                            Padding="8,4" FontSize="11" Click="BtnCopyNumberDnf_Click"/>
+                                </DockPanel>
+                                <TextBox Style="{StaticResource ResultBox}" Text="{Binding NumberResult.Dnf}" MinHeight="50" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding NumberResult.DnfCostText}" FontSize="12" Foreground="#2E7D32" Margin="0,0,0,10"/>
+
+                                <!-- КНФ -->
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="КНФ (базис {¬, ∧, ∨})" Style="{StaticResource SectionLabel}" DockPanel.Dock="Left"/>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource DefaultButton}" Content="Скопировать"
+                                            Padding="8,4" FontSize="11" Click="BtnCopyNumberCnf_Click"/>
+                                </DockPanel>
+                                <TextBox Style="{StaticResource ResultBox}" Text="{Binding NumberResult.Cnf}" MinHeight="50" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding NumberResult.CnfCostText}" FontSize="12" Foreground="#2E7D32" Margin="0,0,0,10"/>
+
+                                <!-- Предупреждение о сложности -->
+                                <Border Background="#FFEBEE" BorderBrush="#E53935" BorderThickness="1" CornerRadius="8" Padding="10"
+                                        Visibility="{Binding NumberResult.HasWarning, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding NumberResult.Warning}" FontSize="12" Foreground="#C62828" TextWrapping="Wrap"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ================= Вкладка 2: По формуле ================= -->
+                <TabItem Header="По формуле">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="Формула" Style="{StaticResource SectionLabel}"/>
+                            <TextBox Style="{StaticResource InputBox}" Height="60" AcceptsReturn="True" TextWrapping="Wrap"
+                                     Text="{Binding FormulaText, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <!-- Справка по операторам -->
+                            <Expander Header="Пояснение знаков словами по-русски" IsExpanded="False" Margin="0,8,0,8"
+                                      Background="#F9F9F9" BorderBrush="#CCCCCC" BorderThickness="1">
+                                <ItemsControl ItemsSource="{Binding OperatorHelp}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="4,2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="40"/>
+                                                    <ColumnDefinition Width="90"/>
+                                                    <ColumnDefinition Width="170"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding Symbol}" FontFamily="Consolas" FontWeight="Bold"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Aliases}" FontFamily="Consolas" Foreground="#666666"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Name}" FontWeight="SemiBold"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding Words}" Foreground="#333333" TextWrapping="Wrap"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
+
+                            <Button Style="{StaticResource ExecuteButton}" Content="Разобрать и вычислить"
+                                    Margin="0,0,0,10" Click="BtnByFormula_Click"/>
+
+                            <TextBlock Text="{Binding FormulaError}" Foreground="#E53935" FontWeight="Bold"
+                                       TextWrapping="Wrap" Margin="0,0,0,8"
+                                       Visibility="{Binding HasFormulaError, Converter={StaticResource BoolToVis}}"/>
+
+                            <StackPanel Visibility="{Binding HasFormulaResult, Converter={StaticResource BoolToVis}}">
+                                <!-- Словами -->
+                                <TextBlock Text="Формула словами" Style="{StaticResource SectionLabel}"/>
+                                <TextBox Style="{StaticResource ResultBox}" Text="{Binding FormulaHuman}" MinHeight="40" Margin="0,0,0,10"/>
+
+                                <!-- ОПЗ -->
+                                <TextBlock Text="Обратная польская запись (ОПЗ)" Style="{StaticResource SectionLabel}"/>
+                                <TextBox Style="{StaticResource ResultBox}" Text="{Binding FormulaRpn}" MinHeight="40" Margin="0,0,0,10"/>
+
+                                <!-- Разворачивание в базис -->
+                                <TextBlock Text="Разворачивание в базис {¬, ∧, ∨}" Style="{StaticResource SectionLabel}"/>
+                                <TextBox Style="{StaticResource ResultBox}" Text="{Binding FormulaBasis}" MinHeight="40" Margin="0,0,0,4"/>
+                                <TextBox Style="{StaticResource ResultBox}" Text="{Binding FormulaUnfolding}" MinHeight="80" Margin="0,0,0,10"/>
+
+                                <!-- Таблица -->
+                                <TextBlock Text="Таблица истинности" Style="{StaticResource SectionLabel}"/>
+                                <TextBlock Text="{Binding FormulaResult.VariablesText, StringFormat=Переменные: {0}}"
+                                           FontSize="12" Foreground="#666666" Margin="0,0,0,4"/>
+                                <DataGrid ItemsSource="{Binding FormulaTruthTable}" AutoGenerateColumns="False"
+                                          IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                                          BorderBrush="#CCCCCC" BorderThickness="1" Margin="0,0,0,10"
+                                          FontFamily="Consolas" FontSize="13">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="t" Binding="{Binding IndexText}" Width="60"/>
+                                        <DataGridTextColumn Header="Набор" Binding="{Binding Bits}" Width="*"/>
+                                        <DataGridTextColumn Header="f" Binding="{Binding ValueText}" Width="60"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <!-- ДНФ / КНФ -->
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="ДНФ" Style="{StaticResource SectionLabel}" DockPanel.Dock="Left"/>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource DefaultButton}" Content="Скопировать"
+                                            Padding="8,4" FontSize="11" Click="BtnCopyFormulaDnf_Click"/>
+                                </DockPanel>
+                                <TextBox Style="{StaticResource ResultBox}" Text="{Binding FormulaResult.Dnf}" MinHeight="50" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding FormulaResult.DnfCostText}" FontSize="12" Foreground="#2E7D32" Margin="0,0,0,10"/>
+
+                                <DockPanel Margin="0,0,0,4">
+                                    <TextBlock Text="КНФ" Style="{StaticResource SectionLabel}" DockPanel.Dock="Left"/>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource DefaultButton}" Content="Скопировать"
+                                            Padding="8,4" FontSize="11" Click="BtnCopyFormulaCnf_Click"/>
+                                </DockPanel>
+                                <TextBox Style="{StaticResource ResultBox}" Text="{Binding FormulaResult.Cnf}" MinHeight="50" Margin="0,0,0,4"/>
+                                <TextBlock Text="{Binding FormulaResult.CnfCostText}" FontSize="12" Foreground="#2E7D32" Margin="0,0,0,10"/>
+
+                                <Border Background="#FFEBEE" BorderBrush="#E53935" BorderThickness="1" CornerRadius="8" Padding="10"
+                                        Visibility="{Binding FormulaResult.HasWarning, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{Binding FormulaResult.Warning}" FontSize="12" Foreground="#C62828" TextWrapping="Wrap"/>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- ================= Вкладка 3: Сравнение ================= -->
+                <TabItem Header="Сравнение">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                        <StackPanel>
+                            <TextBlock Text="Две функции сравниваются по объединению переменных. Если столбцы различаются — показывается первое контр-слово."
+                                       FontSize="12" Foreground="#666666" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Левая -->
+                                <Border Grid.Column="0" BorderBrush="#2196F3" BorderThickness="1" CornerRadius="8" Padding="10" Background="#F5FAFF">
+                                    <StackPanel>
+                                        <TextBlock Text="Левая функция" FontWeight="Bold" Foreground="#2196F3" Margin="0,0,0,6"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <RadioButton Content="По номеру" GroupName="cmpL" IsChecked="{Binding CompareLeftIsNumber}" Margin="0,0,10,0"/>
+                                            <RadioButton Content="По формуле" GroupName="cmpL"/>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding CompareLeftNumberVisibility}">
+                                            <TextBlock Text="n:" Style="{StaticResource SectionLabel}"/>
+                                            <TextBox Style="{StaticResource InputBox}" Text="{Binding CompareLeftVariables}"/>
+                                            <TextBlock Text="num:" Style="{StaticResource SectionLabel}" Margin="0,6,0,0"/>
+                                            <TextBox Style="{StaticResource InputBox}" Text="{Binding CompareLeftNumber}"/>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding CompareLeftFormulaVisibility}">
+                                            <TextBlock Text="Формула:" Style="{StaticResource SectionLabel}"/>
+                                            <TextBox Style="{StaticResource InputBox}" Height="50" AcceptsReturn="True" TextWrapping="Wrap"
+                                                     Text="{Binding CompareLeftFormula}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Правая -->
+                                <Border Grid.Column="2" BorderBrush="#50C878" BorderThickness="1" CornerRadius="8" Padding="10" Background="#F4FBF6">
+                                    <StackPanel>
+                                        <TextBlock Text="Правая функция" FontWeight="Bold" Foreground="#2E7D32" Margin="0,0,0,6"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <RadioButton Content="По номеру" GroupName="cmpR" IsChecked="{Binding CompareRightIsNumber}" Margin="0,0,10,0"/>
+                                            <RadioButton Content="По формуле" GroupName="cmpR"/>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding CompareRightNumberVisibility}">
+                                            <TextBlock Text="n:" Style="{StaticResource SectionLabel}"/>
+                                            <TextBox Style="{StaticResource InputBox}" Text="{Binding CompareRightVariables}"/>
+                                            <TextBlock Text="num:" Style="{StaticResource SectionLabel}" Margin="0,6,0,0"/>
+                                            <TextBox Style="{StaticResource InputBox}" Text="{Binding CompareRightNumber}"/>
+                                        </StackPanel>
+                                        <StackPanel Visibility="{Binding CompareRightFormulaVisibility}">
+                                            <TextBlock Text="Формула:" Style="{StaticResource SectionLabel}"/>
+                                            <TextBox Style="{StaticResource InputBox}" Height="50" AcceptsReturn="True" TextWrapping="Wrap"
+                                                     Text="{Binding CompareRightFormula}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Button Style="{StaticResource ExecuteButton}" Content="Эквивалентны?"
+                                    Margin="0,12,0,10" Click="BtnCompare_Click"/>
+
+                            <TextBlock Text="{Binding CompareError}" Foreground="#E53935" FontWeight="Bold"
+                                       TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                            <Border Visibility="{Binding HasCompareResult, Converter={StaticResource BoolToVis}}"
+                                    BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="#E53935"/>
+                                        <Setter Property="Background" Value="#FFEBEE"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CompareResult.AreEquivalent}" Value="True">
+                                                <Setter Property="BorderBrush" Value="#4CAF50"/>
+                                                <Setter Property="Background" Value="#E8F5E9"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding CompareAnswerText}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding CompareVariablesText, StringFormat=Объединённые переменные: {0}}"
+                                               FontSize="12" Foreground="#666666" Margin="0,6,0,0"/>
+                                    <TextBlock Text="{Binding CompareCounterExampleText}" FontSize="13" FontFamily="Consolas"
+                                               TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Border>
+    </Grid>
+</Window>
