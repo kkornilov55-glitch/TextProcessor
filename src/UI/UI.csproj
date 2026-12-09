@@ -2,20 +2,15 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows7.0</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\TextProcessor.Logic\TextProcessor.Logic.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Reference Include="TextProcessor.Logic">
-      <HintPath>..\TextProcessor.Logic\bin\Debug\net9.0\TextProcessor.Logic.dll</HintPath>
-    </Reference>
   </ItemGroup>
 
 </Project>
